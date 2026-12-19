@@ -26,6 +26,7 @@ mod ram;
 mod separator;
 mod storage;
 mod systray;
+mod umbriel_workspaces;
 mod volume;
 mod weather;
 mod window_title;
@@ -68,6 +69,7 @@ pub use separator::SeparatorConfig;
 pub use storage::{StorageConfig, StorageMountPoint};
 pub use systray::{SystrayConfig, TrayItemOverride};
 pub use types::TimeFormat;
+pub use umbriel_workspaces::UmbrielWorkspacesConfig;
 pub use volume::{AppIconSource, VolumeConfig};
 use wayle_derive::wayle_config;
 pub use weather::{TemperatureUnit, WeatherConfig, WeatherProvider};
@@ -135,6 +137,9 @@ pub struct ModulesConfig {
     pub separator: SeparatorConfig,
     /// System tray module.
     pub systray: SystrayConfig,
+    /// Umbriel workspace switcher module.
+    #[serde(rename = "umbriel-workspaces")]
+    pub umbriel_workspaces: UmbrielWorkspacesConfig,
     /// Volume control module.
     pub volume: VolumeConfig,
     /// Weather display module.

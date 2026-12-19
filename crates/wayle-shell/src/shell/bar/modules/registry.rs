@@ -96,3 +96,13 @@ pub(crate) fn require_mango(module: &'static str) -> bool {
         }
     }
 }
+
+pub(crate) fn require_umbriel(module: &'static str) -> bool {
+    match Compositor::detect() {
+        Compositor::Umbriel => true,
+        other => {
+            warn!(module, compositor = ?other, "module requires umbriel, skipping");
+            false
+        }
+    }
+}

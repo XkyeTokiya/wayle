@@ -11,6 +11,8 @@ pub(crate) enum Compositor {
     Niri,
     /// MangoWM compositor.
     Mango,
+    /// Umbriel compositor.
+    Umbriel,
     /// Unknown or unsupported compositor.
     Unknown(String),
 }
@@ -28,6 +30,12 @@ impl Compositor {
 
         if env::var("MANGO_INSTANCE_SIGNATURE").is_ok() {
             return Self::Mango;
+        }
+
+        if env::var("UMBRIEL_SOCKET").is_ok()
+            || env::var("XDG_CURRENT_DESKTOP").is_ok_and(|d| d.eq_ignore_ascii_case("umbriel"))
+        {
+            return Self::Umbriel;
         }
 
         let desktop = env::var("XDG_CURRENT_DESKTOP").unwrap_or_default();

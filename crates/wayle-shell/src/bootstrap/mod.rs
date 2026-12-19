@@ -32,7 +32,7 @@ use wayle_wallpaper::WallpaperService;
 use zbus::{Connection, fdo::DBusProxy};
 
 use crate::{
-    services::{IdleInhibitService, ShellIpcService},
+    services::{IdleInhibitService, ShellIpcService, UmbrielService},
     shell::ShellServices,
     startup::StartupTimer,
     watchers::build_extractor_config,
@@ -87,6 +87,7 @@ struct OptionalServices {
     hyprland: Option<Arc<HyprlandService>>,
     mango: Option<Arc<MangoService>>,
     niri: Option<Arc<NiriService>>,
+    umbriel: Option<Arc<UmbrielService>>,
 }
 
 pub async fn is_already_running() -> bool {
@@ -171,6 +172,7 @@ pub async fn init_services() -> Result<(StartupTimer, ShellServices), Box<dyn Er
         notification: daemons.notification,
         sysinfo: core.sysinfo,
         systray: daemons.systray,
+        umbriel: optional.umbriel,
         wallpaper: core.wallpaper,
         weather,
         shell_ipc,
@@ -239,17 +241,20 @@ async fn init_optional_services(timer: &StartupTimer) -> OptionalServices {
     let hyprland_task = tokio::spawn(HyprlandService::new());
     let mango_task = tokio::spawn(MangoService::new());
     let niri_task = tokio::spawn(NiriService::new());
+    let umbriel_task = tokio::spawn(UmbrielService::new());
 
-    let (hyprland, mango, niri) = tokio::join!(
+    let (hyprland, mango, niri, umbriel) = tokio::join!(
         timer.time("Hyprland", spawned(hyprland_task)),
         timer.time("Mango", spawned(mango_task)),
         timer.time("Niri", spawned(niri_task)),
+        timer.time("Umbriel", spawned(umbriel_task)),
     );
 
     OptionalServices {
         hyprland: hyprland.ok(),
         mango: mango.ok(),
         niri: niri.ok(),
+        umbriel: umbriel.ok().map(Arc::new),
     }
 }
 
