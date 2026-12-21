@@ -207,6 +207,34 @@ impl UmbrielService {
         .await
     }
 
+    /// Focuses the given window by ID (revealing it if minimized or hidden).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`UmbrielError`] if the action fails.
+    pub async fn focus_window(&self, window_id: &str) -> Result<(), UmbrielError> {
+        self.send_action(&json!({
+            "cmd": "action",
+            "action": "window-focus",
+            "window": window_id,
+        }))
+        .await
+    }
+
+    /// Closes the given window by ID.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`UmbrielError`] if the action fails.
+    pub async fn close_window(&self, window_id: &str) -> Result<(), UmbrielError> {
+        self.send_action(&json!({
+            "cmd": "action",
+            "action": "window-close",
+            "window": window_id,
+        }))
+        .await
+    }
+
     async fn send_action(&self, payload: &serde_json::Value) -> Result<(), UmbrielError> {
         let stream = UnixStream::connect(&self.socket_path).await?;
         let (read_half, mut write_half) = stream.into_split();
@@ -267,6 +295,11 @@ mod tests {
                 visible: true,
                 floating: false,
                 minimized: false,
+                column: 0,
+                row: 0,
+                tab_index: -1,
+                x: 0,
+                y: 0,
             },
             UmbrielWindow {
                 id: "2".into(),
@@ -280,6 +313,11 @@ mod tests {
                 visible: true,
                 floating: false,
                 minimized: false,
+                column: 0,
+                row: 0,
+                tab_index: -1,
+                x: 0,
+                y: 0,
             },
         ];
 

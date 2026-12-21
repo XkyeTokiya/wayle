@@ -245,6 +245,8 @@ pub enum BarModule {
     Storage,
     /// System tray icons.
     Systray,
+    /// Umbriel window taskbar.
+    UmbrielTaskbar,
     /// Umbriel workspace switcher.
     UmbrielWorkspaces,
     /// System updates indicator.
@@ -316,6 +318,7 @@ impl BarModule {
             Self::StatusHub => "status-hub",
             Self::Storage => "storage",
             Self::Systray => "systray",
+            Self::UmbrielTaskbar => "umbriel-taskbar",
             Self::UmbrielWorkspaces => "umbriel-workspaces",
             Self::Updates => "updates",
             Self::Volume => "volume",
@@ -353,6 +356,7 @@ impl BarModule {
             "status-hub" => Self::StatusHub,
             "storage" => Self::Storage,
             "systray" => Self::Systray,
+            "umbriel-taskbar" => Self::UmbrielTaskbar,
             "umbriel-workspaces" => Self::UmbrielWorkspaces,
             "updates" => Self::Updates,
             "volume" => Self::Volume,
@@ -441,6 +445,7 @@ const BUILTIN_MODULES: &[&str] = &[
     "status-hub",
     "storage",
     "systray",
+    "umbriel-taskbar",
     "umbriel-workspaces",
     "updates",
     "volume",

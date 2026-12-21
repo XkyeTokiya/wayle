@@ -1,0 +1,70 @@
+.umbriel-taskbar {
+    all: unset;
+    border-radius: calc(var(--bar-button-rounding-element) * 1.2);
+    background-color: color-mix(
+        in srgb,
+        var(--tb-container-bg-color) var(--bar-button-bg-opacity),
+        transparent
+    );
+
+    &.border-all {
+        box-shadow: inset 0 0 0 var(--tb-border-width) var(--tb-border-color);
+    }
+
+    &.border-top {
+        box-shadow: inset 0 var(--tb-border-width) 0 0 var(--tb-border-color);
+    }
+
+    &.border-bottom {
+        box-shadow: inset 0 calc(-1 * var(--tb-border-width)) 0 0 var(--tb-border-color);
+    }
+
+    &.border-left {
+        box-shadow: inset var(--tb-border-width) 0 0 0 var(--tb-border-color);
+    }
+
+    &.border-right {
+        box-shadow: inset calc(-1 * var(--tb-border-width)) 0 0 0 var(--tb-border-color);
+    }
+}
+
+.taskbar-item {
+    all: unset;
+    min-width: var(--bar-space-lg);
+    min-height: var(--bar-space-lg);
+    padding: 0 6px;
+    border-radius: var(--bar-button-rounding-element);
+    color: var(--tb-inactive-color);
+    transition:
+        background-color var(--duration-fast),
+        color var(--duration-fast),
+        border-color var(--duration-fast);
+
+    .taskbar-item-icon {
+        -gtk-icon-size: calc(var(--tb-icon-size-px) * 1px);
+        color: inherit;
+    }
+
+    .taskbar-item-label {
+        font-size: calc(var(--tb-label-size-px) * 1px);
+        color: inherit;
+    }
+
+    &:hover {
+        background-color: var(--bg-hover);
+    }
+
+    &.active,
+    &.focused {
+        color: var(--tb-active-color);
+        background-color: color-mix(in srgb, var(--tb-active-color) 18%, transparent);
+    }
+
+    &.urgent {
+        color: var(--tb-urgent-color);
+    }
+
+    &.minimized {
+        opacity: 0.6;
+    }
+}

@@ -26,6 +26,7 @@ mod separator;
 mod status_hub;
 mod storage;
 mod systray;
+mod umbriel_taskbar;
 mod umbriel_workspaces;
 mod volume;
 mod weather;
@@ -64,6 +65,7 @@ pub(crate) fn factories() -> Vec<fn(&Config) -> LeafEntry> {
         status_hub::entry,
         storage::entry,
         systray::entry,
+        umbriel_taskbar::entry,
         umbriel_workspaces::entry,
         volume::entry,
         weather::entry,

@@ -105,6 +105,21 @@ pub struct UmbrielWindow {
     /// Whether the window is minimized.
     #[serde(default)]
     pub minimized: bool,
+    /// Layout column index (left-to-right order in tiled layouts).
+    #[serde(default)]
+    pub column: i32,
+    /// Layout row index within a column (top-to-bottom order).
+    #[serde(default)]
+    pub row: i32,
+    /// Tab index within a tab group (`-1` when not tabbed).
+    #[serde(default)]
+    pub tab_index: i32,
+    /// Window X position in logical coordinates.
+    #[serde(default)]
+    pub x: i32,
+    /// Window Y position in logical coordinates.
+    #[serde(default)]
+    pub y: i32,
 }
 
 #[derive(Debug, Deserialize)]

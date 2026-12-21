@@ -27,6 +27,7 @@ mod separator;
 mod status_hub;
 mod storage;
 mod systray;
+mod umbriel_taskbar;
 mod umbriel_workspaces;
 mod volume;
 mod weather;
@@ -74,6 +75,9 @@ pub use status_hub::{
 pub use storage::{StorageConfig, StorageMountPoint};
 pub use systray::{SystrayConfig, TrayItemOverride};
 pub use types::TimeFormat;
+pub use umbriel_taskbar::{
+    TaskbarDisplayMode, TaskbarLabelSource, TaskbarWorkspaceScope, UmbrielTaskbarConfig,
+};
 pub use umbriel_workspaces::UmbrielWorkspacesConfig;
 pub use volume::{AppIconSource, VolumeConfig};
 use wayle_derive::wayle_config;
@@ -145,6 +149,9 @@ pub struct ModulesConfig {
     pub status_hub: StatusHubConfig,
     /// System tray module.
     pub systray: SystrayConfig,
+    /// Umbriel window taskbar module.
+    #[serde(rename = "umbriel-taskbar")]
+    pub umbriel_taskbar: UmbrielTaskbarConfig,
     /// Umbriel workspace switcher module.
     #[serde(rename = "umbriel-workspaces")]
     pub umbriel_workspaces: UmbrielWorkspacesConfig,

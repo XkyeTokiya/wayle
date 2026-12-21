@@ -26,6 +26,7 @@ mod separator;
 mod status_hub;
 mod storage;
 mod systray;
+mod umbriel_taskbar;
 mod umbriel_workspaces;
 mod volume;
 pub(crate) mod weather;
@@ -87,6 +88,7 @@ register_modules! {
     StatusHub => status_hub::Factory,
     Storage => storage::Factory,
     Systray => systray::Factory,
+    UmbrielTaskbar => umbriel_taskbar::Factory,
     UmbrielWorkspaces => umbriel_workspaces::Factory,
     Volume => volume::Factory,
     Weather => weather::Factory,
