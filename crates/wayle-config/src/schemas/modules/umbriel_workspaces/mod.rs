@@ -28,6 +28,11 @@ pub struct UmbrielWorkspacesConfig {
     #[default(true)]
     pub monitor_specific: ConfigProperty<bool>,
 
+    /// Show empty workspaces reported by Umbriel (such as the trailing dynamic workspace).
+    #[serde(rename = "show-empty")]
+    #[default(false)]
+    pub show_empty: ConfigProperty<bool>,
+
     /// What identifies each workspace button (`label`, `icon`, or `none`).
     #[serde(rename = "display-mode")]
     #[default(DisplayMode::Label)]

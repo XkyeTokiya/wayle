@@ -5,6 +5,9 @@
 settings-modules-umbriel-workspaces-min-workspace-count = Minimum Workspaces
     .description = Always show numerically-named workspaces up to this index, even when empty
 
+settings-modules-umbriel-workspaces-show-empty = Show Empty Workspaces
+    .description = Display empty workspaces reported by Umbriel (including the trailing dynamic workspace)
+
 settings-modules-umbriel-workspaces-monitor-specific = Monitor Specific
     .description = Show only workspaces on this monitor
 

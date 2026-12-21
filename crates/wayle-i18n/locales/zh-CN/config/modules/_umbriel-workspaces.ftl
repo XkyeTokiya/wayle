@@ -5,6 +5,9 @@
 settings-modules-umbriel-workspaces-min-workspace-count = 最少工作区数
     .description = 始终显示至该序号的数字命名工作区，即使为空
 
+settings-modules-umbriel-workspaces-show-empty = 显示空工作区
+    .description = 显示 Umbriel 报告的空工作区（包括动态模式末尾额外保留的空工作区）
+
 settings-modules-umbriel-workspaces-monitor-specific = 仅当前显示器
     .description = 仅显示此显示器上的工作区
 

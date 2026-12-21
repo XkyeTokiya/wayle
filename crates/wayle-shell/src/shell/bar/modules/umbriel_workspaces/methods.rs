@@ -58,6 +58,7 @@ impl UmbrielWorkspaces {
             monitor_specific: ws_config.monitor_specific.get(),
             bar_monitor: self.bar_monitor(),
             min_workspace_count: u32::from(ws_config.min_workspace_count.get()),
+            show_empty: ws_config.show_empty.get(),
             ignore_patterns: &ignore_patterns,
         };
 

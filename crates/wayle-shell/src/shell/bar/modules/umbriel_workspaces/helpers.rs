@@ -18,6 +18,7 @@ pub(super) struct FilterContext<'a> {
     pub monitor_specific: bool,
     pub bar_monitor: Option<&'a str>,
     pub min_workspace_count: u32,
+    pub show_empty: bool,
     pub ignore_patterns: &'a [String],
 }
 
@@ -36,7 +37,7 @@ pub(super) fn collect_displayed(
         if is_ignored(ws, ctx.ignore_patterns) {
             return false;
         }
-        if ws.active || ws.focused || ws.occupied || ws.urgent || ws.persistent {
+        if ctx.show_empty || ws.active || ws.focused || ws.occupied || ws.urgent || ws.persistent {
             return true;
         }
         ctx.min_workspace_count > 0 && ws.index <= ctx.min_workspace_count
@@ -183,11 +184,23 @@ mod tests {
             monitor_specific: true,
             bar_monitor: Some("DP-3"),
             min_workspace_count: 2,
+            show_empty: false,
             ignore_patterns: &[],
         };
-        let shown = collect_displayed(list, &ctx);
+        let shown = collect_displayed(list.clone(), &ctx);
         let ids: Vec<_> = shown.iter().map(|w| w.id.as_str()).collect();
         assert_eq!(ids, vec!["ws-1", "ws-2"]);
+
+        let show_empty_ctx = FilterContext {
+            monitor_specific: true,
+            bar_monitor: Some("DP-3"),
+            min_workspace_count: 0,
+            show_empty: true,
+            ignore_patterns: &[],
+        };
+        let shown_empty = collect_displayed(list, &show_empty_ctx);
+        let empty_ids: Vec<_> = shown_empty.iter().map(|w| w.id.as_str()).collect();
+        assert_eq!(empty_ids, vec!["ws-1", "ws-2", "ws-3"]);
     }
 
     #[test]
@@ -204,6 +217,7 @@ mod tests {
             monitor_specific: false,
             bar_monitor: None,
             min_workspace_count: 0,
+            show_empty: false,
             ignore_patterns: &[String::from("web")],
         };
         let shown = collect_displayed(vec![unnamed, named], &ctx);
