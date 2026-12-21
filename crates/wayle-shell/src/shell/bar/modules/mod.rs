@@ -23,6 +23,7 @@ mod power;
 mod ram;
 mod registry;
 mod separator;
+mod status_hub;
 mod storage;
 mod systray;
 mod umbriel_workspaces;
@@ -83,6 +84,7 @@ register_modules! {
     Power => power::Factory,
     Ram => ram::Factory,
     Separator => separator::Factory,
+    StatusHub => status_hub::Factory,
     Storage => storage::Factory,
     Systray => systray::Factory,
     UmbrielWorkspaces => umbriel_workspaces::Factory,

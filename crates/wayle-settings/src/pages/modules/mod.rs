@@ -23,6 +23,7 @@ mod notification_module;
 mod power;
 mod ram;
 mod separator;
+mod status_hub;
 mod storage;
 mod systray;
 mod umbriel_workspaces;
@@ -60,6 +61,7 @@ pub(crate) fn factories() -> Vec<fn(&Config) -> LeafEntry> {
         power::entry,
         ram::entry,
         separator::entry,
+        status_hub::entry,
         storage::entry,
         systray::entry,
         umbriel_workspaces::entry,

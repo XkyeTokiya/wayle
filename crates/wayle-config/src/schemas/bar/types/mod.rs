@@ -239,6 +239,8 @@ pub enum BarModule {
     Ram,
     /// Visual separator between modules.
     Separator,
+    /// Aggregated system status hub.
+    StatusHub,
     /// Storage usage indicator.
     Storage,
     /// System tray icons.
@@ -311,6 +313,7 @@ impl BarModule {
             Self::Power => "power",
             Self::Ram => "ram",
             Self::Separator => "separator",
+            Self::StatusHub => "status-hub",
             Self::Storage => "storage",
             Self::Systray => "systray",
             Self::UmbrielWorkspaces => "umbriel-workspaces",
@@ -347,6 +350,7 @@ impl BarModule {
             "power" => Self::Power,
             "ram" => Self::Ram,
             "separator" => Self::Separator,
+            "status-hub" => Self::StatusHub,
             "storage" => Self::Storage,
             "systray" => Self::Systray,
             "umbriel-workspaces" => Self::UmbrielWorkspaces,
@@ -434,6 +438,7 @@ const BUILTIN_MODULES: &[&str] = &[
     "power",
     "ram",
     "separator",
+    "status-hub",
     "storage",
     "systray",
     "umbriel-workspaces",

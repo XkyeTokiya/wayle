@@ -1,0 +1,89 @@
+@keyframes status-hub-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.45;
+    }
+}
+
+.status-hub > .bar-container {
+    padding: 0 calc(var(--status-hub-internal-padding-px) * 1px);
+}
+
+.status-hub-group > .status-hub-slot + .status-hub-slot {
+    margin-left: calc(var(--status-hub-item-gap-px) * 1px);
+}
+
+.bar-container.vertical .status-hub-group > .status-hub-slot + .status-hub-slot {
+    margin-left: 0;
+    margin-top: calc(var(--status-hub-item-gap-px) * 1px);
+}
+
+.status-hub-divider {
+    min-width: 1px;
+    min-height: calc(1rem * var(--global-scale));
+    margin: 0 calc(var(--status-hub-item-gap-px) * 1.2 * 1px);
+    background-color: var(--border-subtle);
+}
+
+.bar-container.vertical .status-hub-divider {
+    min-width: calc(1rem * var(--global-scale));
+    min-height: 1px;
+    margin: calc(var(--status-hub-item-gap-px) * 1.2 * 1px) 0;
+}
+
+.status-hub-slot {
+    all: unset;
+    padding: 2px 6px;
+    border-radius: var(--rounding-element);
+    border: 1px solid transparent;
+    color: var(--fg-default);
+    font-size: var(--bar-btn-label-size);
+    font-weight: var(--bar-btn-label-weight);
+    transition: background var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
+
+    image {
+        -gtk-icon-size: var(--bar-btn-icon-size);
+        color: inherit;
+    }
+
+    .status-hub-label {
+        margin-left: var(--bar-btn-gap);
+        font-size: var(--bar-btn-label-size);
+        font-weight: var(--bar-btn-label-weight);
+        color: inherit;
+    }
+
+    &:hover {
+        background: var(--bg-hover);
+    }
+
+    &.tone-danger {
+        color: var(--status-error);
+    }
+
+    &.tone-good {
+        color: var(--status-success);
+    }
+
+    &.tone-info {
+        color: var(--accent);
+    }
+
+    &.tone-warn {
+        color: var(--status-warning);
+    }
+
+    &.is-pulsing image {
+        animation: status-hub-pulse 1.4s ease-in-out infinite;
+    }
+}
+
+.status-hub-mic-dot {
+    min-width: 6px;
+    min-height: 6px;
+    border-radius: 9999px;
+    background-color: var(--status-error);
+    margin: 0;
+}

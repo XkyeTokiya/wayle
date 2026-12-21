@@ -24,6 +24,7 @@ pub mod notification;
 mod power;
 mod ram;
 mod separator;
+mod status_hub;
 mod storage;
 mod systray;
 mod umbriel_workspaces;
@@ -66,6 +67,10 @@ pub use notification::{
 pub use power::PowerConfig;
 pub use ram::RamConfig;
 pub use separator::SeparatorConfig;
+pub use status_hub::{
+    HubBatteryMode, HubBluetoothMode, HubMicrophoneMode, HubNetworkMode, HubNotificationMode,
+    HubVolumeMode, StatusHubConfig,
+};
 pub use storage::{StorageConfig, StorageMountPoint};
 pub use systray::{SystrayConfig, TrayItemOverride};
 pub use types::TimeFormat;
@@ -135,6 +140,9 @@ pub struct ModulesConfig {
     pub storage: StorageConfig,
     /// Separator module.
     pub separator: SeparatorConfig,
+    /// Aggregated system status hub module.
+    #[serde(rename = "status-hub")]
+    pub status_hub: StatusHubConfig,
     /// System tray module.
     pub systray: SystrayConfig,
     /// Umbriel workspace switcher module.
