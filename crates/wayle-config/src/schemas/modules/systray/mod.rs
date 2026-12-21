@@ -29,12 +29,34 @@ pub struct SystrayConfig {
     #[default(Spacing::new(0.5))]
     pub internal_padding: ConfigProperty<Spacing>,
 
-    /// Glob patterns for tray items to hide.
+    /// Glob patterns for tray items to hide completely.
     ///
     /// Matches against item ID or title.
     /// Example: `["*discord*", "Steam"]`
     #[default(Vec::new())]
     pub blacklist: ConfigProperty<Vec<String>>,
+
+    /// Collapse unpinned tray items into an overflow popover.
+    ///
+    /// When enabled, only items matching `pinned` stay visible on the bar;
+    /// all other non-blacklisted items are placed in the overflow menu.
+    #[serde(rename = "collapse-enabled")]
+    #[default(false)]
+    pub collapse_enabled: ConfigProperty<bool>,
+
+    /// Glob patterns for tray items kept pinned on the bar.
+    ///
+    /// Only used when `collapse-enabled` is `true`. Matches against item ID
+    /// or title. New applications not listed here appear in the overflow menu.
+    #[default(Vec::new())]
+    pub pinned: ConfigProperty<Vec<String>>,
+
+    /// Maximum number of tray icons per row in the overflow menu grid.
+    ///
+    /// Values are clamped to `1..=10` at runtime.
+    #[serde(rename = "overflow-columns")]
+    #[default(4)]
+    pub overflow_columns: ConfigProperty<u32>,
 
     /// Custom icon and color overrides.
     ///

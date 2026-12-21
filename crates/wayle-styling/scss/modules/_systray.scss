@@ -40,6 +40,108 @@
     }
 }
 
+.systray-overflow-toggle {
+    all: unset;
+    padding: 0 calc(var(--systray-internal-padding-px) * 0.5 * 1px);
+    margin-left: calc(var(--systray-internal-padding-px) * 0.5 * 1px);
+    margin-right: 0;
+    border-radius: var(--rounding-element);
+    color: var(--fg-muted);
+    transition: background var(--duration-fast), color var(--duration-fast);
+
+    image {
+        -gtk-icon-size: calc(var(--systray-icon-size-px) * 1px);
+    }
+
+    &:hover,
+    &.active {
+        background: var(--bg-hover);
+        color: var(--fg-default);
+    }
+}
+
+.systray.has-overflow.has-pinned {
+    .systray-overflow-toggle {
+        margin-right: calc(var(--systray-item-gap-px) * 1px);
+    }
+
+    .systray-item:first-child {
+        margin-left: 0;
+    }
+}
+
+.systray.has-overflow:not(.has-pinned) .systray-overflow-toggle {
+    margin-right: calc(var(--systray-internal-padding-px) * 0.5 * 1px);
+}
+
+.bar-container.vertical .systray-overflow-toggle {
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: calc(var(--systray-internal-padding-px) * 0.4 * 1px);
+    margin-bottom: calc(var(--systray-item-gap-px) * 0.5 * 1px);
+    padding: calc(var(--systray-internal-padding-px) * 0.4 * 1px) 0;
+}
+
+.systray-overflow-panel {
+    padding: var(--space-sm);
+    min-width: calc(8rem * var(--global-scale));
+
+    .systray-overflow-row:not(:first-child) {
+        margin-top: calc(var(--systray-item-gap-px) * 1px);
+    }
+
+    .systray-item {
+        margin: 0;
+        padding: calc(0.45rem * var(--global-scale));
+        border-radius: var(--rounding-element);
+        transition: background var(--duration-fast);
+
+        &:not(:first-child) {
+            margin-left: calc(var(--systray-item-gap-px) * 1px);
+        }
+
+        &:hover {
+            background: var(--bg-hover);
+        }
+    }
+
+    .systray-overflow-footer {
+        margin-top: var(--space-xs);
+        padding-top: var(--space-xs);
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .systray-pin-mode-toggle {
+        all: unset;
+        font-size: var(--text-xs);
+        font-weight: var(--weight-semibold);
+        padding: calc(0.18rem * var(--global-scale)) calc(0.5rem * var(--global-scale));
+        border-radius: var(--rounding-element);
+        color: var(--fg-muted);
+        transition: background var(--duration-fast), color var(--duration-fast);
+
+        &:hover {
+            background: var(--bg-hover);
+            color: var(--fg-default);
+        }
+
+        &.active {
+            background: var(--accent);
+            color: var(--fg-on-accent);
+        }
+    }
+
+    &.pin-edit-mode .systray-item {
+        outline: 1px dashed var(--accent);
+        outline-offset: -2px;
+    }
+}
+
+.systray.pin-edit-mode .systray-item {
+    outline: 1px dashed var(--accent);
+    outline-offset: -2px;
+}
+
 .systray-menu,
 .systray-menu popover.menu {
     @include popover-base;

@@ -4,24 +4,32 @@ mod watchers;
 
 use std::sync::Arc;
 
-use gtk4::gio::SimpleActionGroup;
+use gtk4::{gdk, gio::SimpleActionGroup};
 use relm4::{
     gtk::{self, prelude::*},
     prelude::*,
 };
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, warn};
-use wayle_config::ConfigService;
+use wayle_config::{ConfigProperty, ConfigService};
 use wayle_systray::{core::item::TrayItem, types::Coordinates};
+
+use super::helpers::format_item_tooltip;
 
 pub(super) struct SystrayItemInit {
     pub(super) item: Arc<TrayItem>,
     pub(super) config: Arc<ConfigService>,
+    pub(super) in_overflow: bool,
+    pub(super) is_pinned: bool,
+    pub(super) pin_edit_mode: ConfigProperty<bool>,
 }
 
 pub(super) struct SystrayItem {
     item: Arc<TrayItem>,
     config: Arc<ConfigService>,
+    in_overflow: bool,
+    is_pinned: bool,
+    pin_edit_mode: ConfigProperty<bool>,
     button: Option<gtk::Button>,
     icon: Option<gtk::Image>,
     icon_signature: Option<IconSignature>,
@@ -45,15 +53,21 @@ pub(super) enum IconSignature {
 #[allow(clippy::enum_variant_names)]
 pub(super) enum SystrayItemMsg {
     LeftClick,
+    TogglePin,
     RightClick,
     MiddleClick,
     ShowMenu,
+    MenuOpenChanged(bool),
     MenuUpdated,
     IconUpdated,
 }
 
 #[derive(Debug)]
-pub(super) enum SystrayItemOutput {}
+pub(super) enum SystrayItemOutput {
+    TogglePin { id: String, title: String },
+    MenuOpenChanged(bool),
+    ActivatedInOverflow,
+}
 
 #[relm4::factory(pub(super))]
 impl FactoryComponent for SystrayItem {
@@ -82,6 +96,9 @@ impl FactoryComponent for SystrayItem {
         Self {
             item: init.item,
             config: init.config,
+            in_overflow: init.in_overflow,
+            is_pinned: init.is_pinned,
+            pin_edit_mode: init.pin_edit_mode,
             button: None,
             icon: None,
             icon_signature: None,
@@ -102,10 +119,34 @@ impl FactoryComponent for SystrayItem {
         sender: relm4::prelude::FactorySender<Self>,
     ) -> Self::Widgets {
         let item_id = self.item.id.get();
+        let item_title = self.item.title.get();
+        let collapse_enabled = self.config.config().modules.systray.collapse_enabled.get();
         root.set_widget_name(&item_id);
+        root.set_tooltip_text(
+            format_item_tooltip(&item_title, &item_id, collapse_enabled, self.is_pinned)
+                .as_deref(),
+        );
         debug!(item_id = %item_id, "init_widgets: setting up button");
 
         self.button = Some(root.clone());
+
+        let shift_click = gtk::GestureClick::builder()
+            .button(1)
+            .propagation_phase(gtk::PropagationPhase::Capture)
+            .build();
+
+        shift_click.connect_released({
+            let sender = sender.clone();
+            move |gesture, _, _, _| {
+                if gesture
+                    .current_event_state()
+                    .contains(gdk::ModifierType::SHIFT_MASK)
+                {
+                    gesture.set_state(gtk::EventSequenceState::Claimed);
+                    sender.input(SystrayItemMsg::TogglePin);
+                }
+            }
+        });
 
         root.connect_clicked({
             let sender = sender.clone();
@@ -133,6 +174,7 @@ impl FactoryComponent for SystrayItem {
             }
         });
 
+        root.add_controller(shift_click);
         root.add_controller(right_click);
         root.add_controller(middle_click);
 
@@ -147,11 +189,25 @@ impl FactoryComponent for SystrayItem {
         widgets
     }
 
-    fn update(&mut self, msg: Self::Input, _sender: relm4::prelude::FactorySender<Self>) {
+    fn update(&mut self, msg: Self::Input, sender: relm4::prelude::FactorySender<Self>) {
         match msg {
             SystrayItemMsg::LeftClick => {
+                if self.pin_edit_mode.get()
+                    && self.config.config().modules.systray.collapse_enabled.get()
+                {
+                    let _ = sender.output(SystrayItemOutput::TogglePin {
+                        id: self.item.id.get(),
+                        title: self.item.title.get(),
+                    });
+                    return;
+                }
+
                 let item = self.item.clone();
                 let item_is_menu = item.item_is_menu.get();
+                let in_overflow = self.in_overflow;
+                if in_overflow {
+                    let _ = sender.output(SystrayItemOutput::ActivatedInOverflow);
+                }
                 tokio::spawn(async move {
                     let result = if item_is_menu {
                         item.context_menu(Coordinates::new(0, 0)).await
@@ -168,15 +224,31 @@ impl FactoryComponent for SystrayItem {
                     }
                 });
             }
+            SystrayItemMsg::TogglePin => {
+                if self.config.config().modules.systray.collapse_enabled.get() {
+                    let _ = sender.output(SystrayItemOutput::TogglePin {
+                        id: self.item.id.get(),
+                        title: self.item.title.get(),
+                    });
+                }
+            }
             SystrayItemMsg::RightClick => {
-                self.request_menu_show(&_sender);
+                self.request_menu_show(&sender);
             }
 
             SystrayItemMsg::ShowMenu => {
-                self.toggle_menu();
+                self.toggle_menu(&sender);
+            }
+            SystrayItemMsg::MenuOpenChanged(open) => {
+                if self.in_overflow {
+                    let _ = sender.output(SystrayItemOutput::MenuOpenChanged(open));
+                }
             }
             SystrayItemMsg::MiddleClick => {
                 let item = self.item.clone();
+                if self.in_overflow {
+                    let _ = sender.output(SystrayItemOutput::ActivatedInOverflow);
+                }
                 tokio::spawn(async move {
                     if let Err(error) = item.secondary_activate(Coordinates::new(0, 0)).await {
                         warn!(

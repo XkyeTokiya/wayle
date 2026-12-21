@@ -14,6 +14,15 @@ settings-modules-systray-internal-padding = 两端内边距
 settings-modules-systray-blacklist = 黑名单
     .description = 用于隐藏特定托盘项目的通配符模式
 
+settings-modules-systray-collapse-enabled = 折叠未固定图标
+    .description = 将未固定的托盘项目收纳到类似 Win11 的二级弹出菜单中
+
+settings-modules-systray-pinned = 常驻固定列表
+    .description = 启用折叠后始终显示在栏上的托盘项目通配符模式（新应用默认收进二级菜单）
+
+settings-modules-systray-overflow-columns = 弹出菜单列数
+    .description = 二级弹出菜单网格每行最多显示的图标数量
+
 settings-modules-systray-overrides = 图标覆盖
     .description = 为托盘项目自定义图标和颜色覆盖
 

@@ -19,10 +19,20 @@ pub(super) fn spawn_watchers(
 
     let items = systray.items.clone();
     let blacklist = systray_config.blacklist.clone();
+    let collapse_enabled = systray_config.collapse_enabled.clone();
+    let pinned = systray_config.pinned.clone();
+    let overflow_columns = systray_config.overflow_columns.clone();
     let overrides = systray_config.overrides.clone();
     watch!(
         sender,
-        [items.watch(), blacklist.watch(), overrides.watch()],
+        [
+            items.watch(),
+            blacklist.watch(),
+            collapse_enabled.watch(),
+            pinned.watch(),
+            overflow_columns.watch(),
+            overrides.watch()
+        ],
         |out| {
             let _ = out.send(SystrayCmd::ItemsChanged(items.get()));
         }

@@ -46,7 +46,7 @@ impl SystrayItem {
         });
     }
 
-    pub(super) fn toggle_menu(&mut self) {
+    pub(super) fn toggle_menu(&mut self, sender: &FactorySender<Self>) {
         if let Some(popover) = self.popover.as_ref()
             && popover.is_visible()
         {
@@ -55,13 +55,19 @@ impl SystrayItem {
             return;
         }
 
-        self.show_menu();
+        self.show_menu(sender);
     }
 
     #[allow(clippy::cognitive_complexity)]
-    fn show_menu(&mut self) {
+    fn show_menu(&mut self, sender: &FactorySender<Self>) {
         let item_id = self.item.id.get();
         debug!(item_id = %item_id, title = %self.item.title.get(), "show_menu called");
+
+        // Overflow popover may have closed while AboutToShow/refresh_menu was in flight.
+        if self.button.as_ref().is_some_and(|b| !b.is_mapped()) {
+            debug!(item_id = %item_id, "button is unmapped, skipping menu popup");
+            return;
+        }
 
         let menu_data = self.item.menu.get();
         let Some(root_menu) = menu_data else {
@@ -84,12 +90,16 @@ impl SystrayItem {
             "built menu model"
         );
 
-        let popover = self.ensure_popover(&model.menu);
+        let popover = self.ensure_popover(&model.menu, sender);
         self.apply_menu_model(&popover, model);
         popover.popup();
     }
 
-    pub(super) fn ensure_popover(&mut self, menu: &gio::Menu) -> gtk::PopoverMenu {
+    pub(super) fn ensure_popover(
+        &mut self,
+        menu: &gio::Menu,
+        sender: &FactorySender<Self>,
+    ) -> gtk::PopoverMenu {
         if let Some(popover) = self.popover.clone() {
             return popover;
         }
@@ -98,8 +108,15 @@ impl SystrayItem {
         popover.add_css_class("systray-menu");
         popover.set_has_arrow(false);
 
-        popover.connect_map(|popover| {
+        let map_sender = sender.clone();
+        popover.connect_map(move |popover| {
             override_model_button_layout(popover.upcast_ref());
+            map_sender.input(SystrayItemMsg::MenuOpenChanged(true));
+        });
+
+        let close_sender = sender.clone();
+        popover.connect_closed(move |_| {
+            close_sender.input(SystrayItemMsg::MenuOpenChanged(false));
         });
 
         if let Some(parent) = self.button.as_ref() {

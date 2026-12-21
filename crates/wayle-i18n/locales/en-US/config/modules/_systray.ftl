@@ -14,6 +14,15 @@ settings-modules-systray-internal-padding = End Padding
 settings-modules-systray-blacklist = Blacklist
     .description = Glob patterns for tray items to hide
 
+settings-modules-systray-collapse-enabled = Collapse Unpinned Icons
+    .description = Move unpinned tray items into a Win11-style overflow popover menu
+
+settings-modules-systray-pinned = Pinned Items
+    .description = Glob patterns for tray items kept visible on the bar when collapse is enabled
+
+settings-modules-systray-overflow-columns = Overflow Columns
+    .description = Maximum number of tray icons per row in the overflow popover grid
+
 settings-modules-systray-overrides = Overrides
     .description = Custom icon and color overrides for tray items
 

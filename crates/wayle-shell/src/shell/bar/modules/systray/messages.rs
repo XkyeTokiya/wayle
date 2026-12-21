@@ -10,7 +10,14 @@ pub(crate) struct SystrayInit {
 }
 
 #[derive(Debug)]
-pub(crate) enum SystrayMsg {}
+pub(crate) enum SystrayMsg {
+    ToggleOverflow,
+    OverflowClosed,
+    TogglePinEditMode,
+    OverflowMenuOpenChanged(bool),
+    TogglePin { id: String, title: String },
+    OverflowItemActivated,
+}
 
 #[derive(Debug)]
 #[allow(clippy::enum_variant_names)]

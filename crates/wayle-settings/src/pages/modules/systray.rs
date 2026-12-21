@@ -5,7 +5,7 @@ use wayle_config::Config;
 use crate::{
     editors::{
         color_value::color_value,
-        number::{scale, spacing},
+        number::{number_u32, scale, spacing},
         toggle::toggle,
         toml_editor::toml_editor,
     },
@@ -31,6 +31,9 @@ pub(crate) fn entry(config: &Config) -> LeafEntry {
                         scale(&module.icon_scale),
                         spacing(&module.item_gap),
                         spacing(&module.internal_padding),
+                        toggle(&module.collapse_enabled),
+                        toml_editor(&module.pinned, "pinned", &config.styling.palette.bg),
+                        number_u32(&module.overflow_columns),
                         toml_editor(&module.blacklist, "blacklist", &config.styling.palette.bg),
                         toml_editor(&module.overrides, "overrides", &config.styling.palette.bg),
                     ],

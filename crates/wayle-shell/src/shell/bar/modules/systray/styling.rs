@@ -28,6 +28,13 @@ pub(super) fn init_css_provider(
     provider
 }
 
+pub(super) fn attach_css_provider(widget: &impl WidgetExt, provider: &gtk::CssProvider) {
+    #[allow(deprecated)]
+    widget
+        .style_context()
+        .add_provider(provider, gtk::STYLE_PROVIDER_PRIORITY_USER);
+}
+
 pub(super) fn reload_css(provider: &gtk::CssProvider, config_service: &Arc<ConfigService>) {
     let css = build_css(config_service);
     provider.load_from_string(&css);
