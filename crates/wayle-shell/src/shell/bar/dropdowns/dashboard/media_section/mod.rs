@@ -3,39 +3,26 @@ mod messages;
 mod methods;
 mod watchers;
 
-use std::{
-    sync::{
-        Arc,
-        atomic::{AtomicU64, Ordering},
-    },
-    time::Duration,
-};
+use std::{sync::Arc, time::Duration};
 
-use gtk::{CssProvider, gdk::Display, glib, prelude::*, style_context_add_provider_for_display};
+use gtk::{glib, prelude::*};
 use relm4::{gtk, prelude::*};
 use wayle_media::{MediaService, core::player::Player, types::PlaybackState};
 use wayle_widgets::{WatcherToken, prelude::*};
 
 use self::messages::MediaSectionCmd;
 pub(crate) use self::messages::{MediaSectionInit, MediaSectionInput};
-use crate::{i18n::t, shell::helpers::COMPONENT_CSS_PRIORITY};
+use crate::i18n::t;
 
 const PERCENTAGE_SCALE: f64 = 100.0;
-
-static NEXT_DASHBOARD_ART_CSS_ID: AtomicU64 = AtomicU64::new(1);
-
-fn next_dashboard_art_css_class() -> String {
-    let id = NEXT_DASHBOARD_ART_CSS_ID.fetch_add(1, Ordering::Relaxed);
-    format!("dashboard-media-art-instance-{id}")
-}
+const DASHBOARD_ART_LOGICAL_PX: i32 = 56;
+const DASHBOARD_ART_TEXTURE_PX: i32 = 128;
 
 pub(crate) struct MediaSection {
     media: Option<Arc<MediaService>>,
     player: Option<Arc<Player>>,
     player_watcher: WatcherToken,
     is_active: bool,
-    art_css_provider: CssProvider,
-    art_css_class: String,
     seek_slider: DebouncedSlider,
 
     has_player: bool,
@@ -43,6 +30,7 @@ pub(crate) struct MediaSection {
     title: String,
     artist: String,
     cover_art: Option<String>,
+    cover_texture: Option<gtk::gdk::Texture>,
     playback_state: PlaybackState,
     position: Duration,
     length: Option<Duration>,
@@ -106,22 +94,34 @@ impl Component for MediaSection {
                         add_css_class: "media-compact",
 
                         #[name = "art_container"]
-                        gtk::Box {
+                        gtk::Overlay {
                             add_css_class: "dashboard-media-art",
-                            add_css_class: &model.art_css_class,
                             set_halign: gtk::Align::Start,
                             set_valign: gtk::Align::Center,
                             set_hexpand: false,
+                            set_width_request: DASHBOARD_ART_LOGICAL_PX,
+                            set_height_request: DASHBOARD_ART_LOGICAL_PX,
+                            set_overflow: gtk::Overflow::Hidden,
+
+                            #[wrap(Some)]
+                            set_child = &gtk::Image {
+                                add_css_class: "dashboard-media-art-picture",
+                                set_pixel_size: DASHBOARD_ART_LOGICAL_PX,
+                                #[watch]
+                                set_paintable: model.cover_texture.as_ref(),
+                                #[watch]
+                                set_visible: model.cover_texture.is_some(),
+                            },
 
                             #[name = "art_placeholder"]
-                            gtk::Box {
+                            add_overlay = &gtk::Box {
                                 add_css_class: "dashboard-media-art-placeholder",
                                 set_hexpand: true,
                                 set_vexpand: true,
                                 set_halign: gtk::Align::Center,
                                 set_valign: gtk::Align::Center,
                                 #[watch]
-                                set_visible: model.cover_art.is_none(),
+                                set_visible: model.cover_texture.is_none(),
 
                                 gtk::Image {
                                     set_icon_name: Some("ld-music-symbolic"),
@@ -273,12 +273,6 @@ impl Component for MediaSection {
         _root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let art_css_provider = CssProvider::new();
-
-        #[allow(clippy::expect_used)]
-        let display = Display::default().expect("display required for dashboard media");
-        style_context_add_provider_for_display(&display, &art_css_provider, COMPONENT_CSS_PRIORITY);
-
         let seek_slider = DebouncedSlider::new(0.0);
 
         if let Some(scale) = seek_slider.scale() {
@@ -302,8 +296,6 @@ impl Component for MediaSection {
             player_watcher: WatcherToken::new(),
             is_active: false,
 
-            art_css_provider,
-            art_css_class: next_dashboard_art_css_class(),
             seek_slider: seek_slider.clone(),
 
             has_player: false,
@@ -311,6 +303,7 @@ impl Component for MediaSection {
             title: String::new(),
             artist: String::new(),
             cover_art: None,
+            cover_texture: None,
             playback_state: PlaybackState::Stopped,
             position: Duration::ZERO,
             length: None,
@@ -408,10 +401,8 @@ impl Component for MediaSection {
             } => {
                 self.title = title;
                 self.artist = artist;
-                self.cover_art = cover_art;
                 self.length = length;
-
-                self.update_artwork_css();
+                self.update_artwork(cover_art);
             }
 
             MediaSectionCmd::PlaybackStateChanged(state) => {

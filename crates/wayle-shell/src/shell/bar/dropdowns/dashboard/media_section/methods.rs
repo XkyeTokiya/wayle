@@ -4,7 +4,8 @@ use relm4::ComponentSender;
 use tracing::{debug, warn};
 use wayle_media::core::player::Player;
 
-use super::{MediaSection, PERCENTAGE_SCALE, messages::MediaSectionCmd, watchers};
+use super::{DASHBOARD_ART_TEXTURE_PX, MediaSection, PERCENTAGE_SCALE, messages::MediaSectionCmd, watchers};
+use crate::shell::bar::dropdowns::media::helpers as media_helpers;
 
 impl MediaSection {
     pub(super) fn progress_fraction(&self) -> f64 {
@@ -14,15 +15,15 @@ impl MediaSection {
         }
     }
 
-    pub(super) fn update_artwork_css(&self) {
-        let css = match self.cover_art.as_deref() {
-            Some(path) => format!(
-                ".{} {{ background-image: url(\"file://{path}\"); }}",
-                self.art_css_class
-            ),
-            None => format!(".{} {{ background-image: none; }}", self.art_css_class),
-        };
-        self.art_css_provider.load_from_string(&css);
+    pub(super) fn update_artwork(&mut self, next_cover: Option<String>) {
+        if self.cover_art == next_cover && (next_cover.is_none() || self.cover_texture.is_some()) {
+            return;
+        }
+        self.cover_art = next_cover;
+        self.cover_texture = self
+            .cover_art
+            .as_deref()
+            .and_then(|path| media_helpers::load_square_artwork_texture(path, DASHBOARD_ART_TEXTURE_PX));
     }
 
     pub(super) fn handle_player_changed(&mut self, sender: &ComponentSender<Self>) {
@@ -34,11 +35,10 @@ impl MediaSection {
         let Some(player) = active else {
             self.has_player = false;
             self.player = None;
-            self.cover_art = None;
             self.position = Duration::ZERO;
             self.length = None;
             self.can_seek = false;
-            self.update_artwork_css();
+            self.update_artwork(None);
             self.seek_slider.set_value(0.0);
             let _ = self.player_watcher.reset();
             return;
@@ -46,7 +46,7 @@ impl MediaSection {
 
         self.title = player.metadata.title.get();
         self.artist = player.metadata.artist.get();
-        self.cover_art = player.metadata.cover_art.get();
+        let next_cover = player.metadata.cover_art.get();
         self.length = player.metadata.length.get();
         self.position = player.position.get();
 
@@ -56,7 +56,7 @@ impl MediaSection {
         self.can_seek = player.can_seek.get();
         self.has_player = true;
 
-        self.update_artwork_css();
+        self.update_artwork(next_cover);
         self.seek_slider
             .set_value(self.progress_fraction() * PERCENTAGE_SCALE);
 

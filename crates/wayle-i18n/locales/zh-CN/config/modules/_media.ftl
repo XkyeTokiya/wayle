@@ -66,6 +66,29 @@ settings-modules-media-scroll-down = 向下滚动
     .description = 向下滚动时执行的 Shell 命令
 
 
+settings-modules-media-visibility-mode = 显示策略
+    .description = 控制媒体组件何时在栏上显示（始终显示、无播放器时隐藏、停止/空曲目时隐藏、仅播放时显示）
+
+settings-modules-media-auto-switch-player = 自动切换播放器
+    .description = 当其他播放器开始播放或当前播放器停止且无曲目时，自动切换到活跃播放器
+
+settings-modules-media-show-cover-art = 显示封面缩略图
+    .description = 在栏上的媒体组件内显示高清方形专辑封面缩略图
+
+settings-modules-media-show-controls = 显示内联控制按钮
+    .description = 在栏上显示上一首、播放/暂停、下一首按钮
+
+settings-modules-media-show-progress = 显示进度条
+    .description = 在栏上媒体组件底部显示细长播放进度条
+
+
+## MediaVisibilityMode 枚举项
+enum-media-visibility-mode-always = 始终显示
+enum-media-visibility-mode-hide-when-no-player = 无播放器时隐藏
+enum-media-visibility-mode-hide-when-idle = 停止/无曲目时隐藏
+enum-media-visibility-mode-only-when-playing = 仅播放时显示
+
+
 ## MediaIconType 枚举项
 enum-media-icon-type-default = 默认
 enum-media-icon-type-application = 应用图标

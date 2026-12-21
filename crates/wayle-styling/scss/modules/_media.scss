@@ -1,0 +1,68 @@
+.media-rich-card {
+    background-color: var(--bg-surface-elevated);
+    border-radius: var(--rounding-element);
+    padding: 0 2px;
+}
+
+.media-rich-box {
+    border-spacing: 2px;
+}
+
+button.media-rich-main {
+    all: unset;
+    padding: 2px 6px;
+    border-radius: var(--rounding-element);
+    color: var(--fg-default);
+}
+
+.media-rich-art-wrap {
+    border-radius: 3px;
+}
+
+image.media-rich-art {
+    border-radius: 3px;
+}
+
+.media-rich-label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--fg-default);
+}
+
+.media-rich-controls {
+    padding-right: 4px;
+    border-spacing: 1px;
+}
+
+button.media-rich-btn {
+    all: unset;
+    padding: 3px 4px;
+    border-radius: 3px;
+    color: var(--fg-muted);
+
+    &:hover {
+        background-color: var(--bg-hover);
+        color: var(--fg-default);
+    }
+
+    &:disabled {
+        opacity: 0.35;
+    }
+}
+
+progressbar.media-rich-progress {
+    min-height: 2px;
+    margin: 0 2px;
+
+    trough {
+        min-height: 2px;
+        background-color: transparent;
+        border: none;
+    }
+
+    progress {
+        min-height: 2px;
+        background-color: var(--accent);
+        border-radius: 1px;
+    }
+}

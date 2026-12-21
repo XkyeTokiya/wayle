@@ -164,6 +164,57 @@ pub struct MediaConfig {
     #[serde(rename = "scroll-down")]
     #[default(ClickAction::None)]
     pub scroll_down: ConfigProperty<ClickAction>,
+
+    /// Controls when the media bar module is visible.
+    #[serde(rename = "visibility-mode")]
+    #[default(MediaVisibilityMode::Always)]
+    pub visibility_mode: ConfigProperty<MediaVisibilityMode>,
+
+    /// Automatically switch the active player when playback starts or the active player becomes idle.
+    #[serde(rename = "auto-switch-player")]
+    #[default(true)]
+    pub auto_switch_player: ConfigProperty<bool>,
+
+    /// Show a crisp square album cover thumbnail in the bar module.
+    #[serde(rename = "show-cover-art")]
+    #[default(false)]
+    pub show_cover_art: ConfigProperty<bool>,
+
+    /// Show inline previous / play-pause / next controls in the bar module.
+    #[serde(rename = "show-controls")]
+    #[default(false)]
+    pub show_controls: ConfigProperty<bool>,
+
+    /// Show a thin playback progress bar along the bottom edge of the bar module.
+    #[serde(rename = "show-progress")]
+    #[default(false)]
+    pub show_progress: ConfigProperty<bool>,
+}
+
+/// Visibility policy for the media bar module.
+#[wayle_enum(default)]
+pub enum MediaVisibilityMode {
+    /// Always show the module on the bar.
+    #[default]
+    Always,
+    /// Hide when no MPRIS player is available.
+    HideWhenNoPlayer,
+    /// Hide when no player is available, or when stopped with no track metadata.
+    HideWhenIdle,
+    /// Show only while a player is actively playing.
+    OnlyWhenPlaying,
+}
+
+impl MediaVisibilityMode {
+    /// Returns the kebab-case string representation.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Always => "always",
+            Self::HideWhenNoPlayer => "hide-when-no-player",
+            Self::HideWhenIdle => "hide-when-idle",
+            Self::OnlyWhenPlaying => "only-when-playing",
+        }
+    }
 }
 
 /// Icon display mode for the media module.

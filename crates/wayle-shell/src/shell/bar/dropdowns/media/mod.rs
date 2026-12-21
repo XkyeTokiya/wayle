@@ -1,5 +1,5 @@
 mod factory;
-mod helpers;
+pub(crate) mod helpers;
 mod messages;
 pub(crate) mod player_view;
 pub(crate) mod source_picker;
@@ -18,7 +18,7 @@ use self::{
 use crate::shell::bar::dropdowns::scaled_dimension;
 
 const BASE_WIDTH: f32 = 380.0;
-const BASE_HEIGHT: f32 = 410.0;
+const BASE_HEIGHT: f32 = 476.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum MediaPage {

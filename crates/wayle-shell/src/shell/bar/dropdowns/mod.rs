@@ -4,7 +4,7 @@ mod bluetooth;
 mod brightness;
 mod calendar;
 mod dashboard;
-mod media;
+pub(crate) mod media;
 mod network;
 mod notification;
 mod registry;

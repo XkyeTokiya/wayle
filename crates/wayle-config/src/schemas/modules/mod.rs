@@ -54,7 +54,7 @@ pub use idle_inhibit::IdleInhibitConfig;
 pub use keybind_mode::KeybindModeConfig;
 pub use keyboard_input::KeyboardInputConfig;
 pub use mango_workspaces::MangoWorkspacesConfig;
-pub use media::{BUILTIN_MAPPINGS, MediaConfig, MediaIconType};
+pub use media::{BUILTIN_MAPPINGS, MediaConfig, MediaIconType, MediaVisibilityMode};
 pub use microphone::MicrophoneConfig;
 pub use netstat::NetstatConfig;
 pub use network::NetworkConfig;

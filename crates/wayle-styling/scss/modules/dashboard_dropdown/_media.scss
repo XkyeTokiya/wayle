@@ -2,10 +2,8 @@
     .dashboard-media-art {
         border-radius: var(--rounding-element);
         background-color: var(--bg-overlay);
-        background-size: cover;
-        background-position: center;
-        min-width: calc(3rem * var(--global-scale));
-        min-height: calc(3rem * var(--global-scale));
+        min-width: 56px;
+        min-height: 56px;
 
         .dashboard-media-art-placeholder {
             image {

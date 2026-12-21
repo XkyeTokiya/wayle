@@ -1,4 +1,4 @@
-use std::{rc::Rc, sync::Arc};
+use std::{rc::Rc, sync::Arc, time::Duration};
 
 use wayle_config::ConfigService;
 use wayle_media::{MediaService, core::player::Player};
@@ -20,6 +20,10 @@ pub(crate) enum MediaMsg {
     MiddleClick,
     ScrollUp,
     ScrollDown,
+    RichMainClicked,
+    PreviousClicked,
+    PlayPauseClicked,
+    NextClicked,
 }
 
 #[derive(Debug)]
@@ -27,6 +31,10 @@ pub(crate) enum MediaCmd {
     PlayerChanged(Option<Arc<Player>>),
     MetadataChanged,
     PlaybackStateChanged,
+    CapabilitiesChanged,
+    PositionChanged(Duration),
     UpdateIcon(String),
     IconTypeChanged,
+    DisplayConfigChanged,
+    Noop,
 }

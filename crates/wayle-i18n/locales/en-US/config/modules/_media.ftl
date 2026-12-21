@@ -66,6 +66,29 @@ settings-modules-media-scroll-down = Scroll Down
     .description = Shell command on scroll down
 
 
+settings-modules-media-visibility-mode = Visibility Mode
+    .description = When to show the media module on the bar (always, hide when no player, hide when idle/stopped, only when playing)
+
+settings-modules-media-auto-switch-player = Auto Switch Player
+    .description = Automatically switch to a playing or active player when the current player is stopped or empty
+
+settings-modules-media-show-cover-art = Show Cover Art
+    .description = Display a square album art thumbnail inside the bar media module
+
+settings-modules-media-show-controls = Show Playback Controls
+    .description = Display inline previous, play/pause, and next buttons on the bar
+
+settings-modules-media-show-progress = Show Progress Bar
+    .description = Display a thin track progress indicator along the bottom of the bar media module
+
+
+## MediaVisibilityMode variants
+enum-media-visibility-mode-always = Always
+enum-media-visibility-mode-hide-when-no-player = Hide When No Player
+enum-media-visibility-mode-hide-when-idle = Hide When Idle
+enum-media-visibility-mode-only-when-playing = Only When Playing
+
+
 ## MediaIconType variants
 enum-media-icon-type-default = Default
 enum-media-icon-type-application = Application

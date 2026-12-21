@@ -72,8 +72,8 @@ impl PlayerView {
         self.artist = metadata.artist.get();
         self.album = metadata.album.get();
         self.length = metadata.length.get();
-        self.cover_art = metadata.cover_art.get();
-        self.update_artwork_css();
+        let next_cover = metadata.cover_art.get();
+        self.update_artwork(next_cover);
     }
 
     pub(super) fn refresh_capabilities(&mut self) {
@@ -119,17 +119,15 @@ impl PlayerView {
         helpers::progress_fraction(self.position, length)
     }
 
-    pub(super) fn update_artwork_css(&self) {
-        let css = match self.cover_art.as_deref() {
-            Some(path) => {
-                format!(
-                    ".{} {{ background-image: url(\"file://{path}\"); }}",
-                    self.art_css_class
-                )
-            }
-            None => format!(".{} {{ background-image: none; }}", self.art_css_class),
-        };
-        self.art_css_provider.load_from_string(&css);
+    pub(super) fn update_artwork(&mut self, next_cover: Option<String>) {
+        if self.cover_art == next_cover && (next_cover.is_none() || self.cover_texture.is_some()) {
+            return;
+        }
+        self.cover_art = next_cover;
+        self.cover_texture = self
+            .cover_art
+            .as_deref()
+            .and_then(|path| helpers::load_square_artwork_texture(path, super::ARTWORK_TEXTURE_PX));
     }
 
     pub(super) fn play_pause_icon(&self) -> &'static str {
@@ -185,6 +183,7 @@ impl PlayerView {
         self.artist.clear();
         self.album.clear();
         self.cover_art = None;
+        self.cover_texture = None;
         self.playback_state = PlaybackState::Stopped;
         self.position = Duration::ZERO;
         self.length = None;
@@ -199,6 +198,6 @@ impl PlayerView {
         self.source_icon = String::from("ld-music-symbolic");
         self.seek_slider.set_value(0.0);
 
-        self.update_artwork_css();
+        self.cover_texture = None;
     }
 }

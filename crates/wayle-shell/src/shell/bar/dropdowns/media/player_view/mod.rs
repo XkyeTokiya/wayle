@@ -2,40 +2,24 @@ mod messages;
 mod methods;
 mod watchers;
 
-use std::{
-    sync::{
-        Arc,
-        atomic::{AtomicU64, Ordering},
-    },
-    time::Duration,
-};
+use std::{sync::Arc, time::Duration};
 
-use gdk4::Display;
 use gtk::prelude::*;
-use gtk4::{CssProvider, glib, style_context_add_provider_for_display};
+use gtk4::glib;
 use relm4::{gtk, prelude::*};
 use wayle_media::{core::player::Player, types::*};
 use wayle_widgets::{WatcherToken, prelude::*};
 
 pub(crate) use self::messages::*;
-use crate::{
-    i18n::t,
-    shell::{bar::dropdowns::media::helpers, helpers::COMPONENT_CSS_PRIORITY},
-};
+use crate::{i18n::t, shell::bar::dropdowns::media::helpers};
 
-static NEXT_ART_CSS_ID: AtomicU64 = AtomicU64::new(1);
-
-fn next_art_css_class() -> String {
-    let id = NEXT_ART_CSS_ID.fetch_add(1, Ordering::Relaxed);
-    format!("media-artwork-instance-{id}")
-}
+const ARTWORK_LOGICAL_PX: i32 = 220;
+const ARTWORK_TEXTURE_PX: i32 = 440;
 
 pub(crate) struct PlayerView {
     player: Option<Arc<Player>>,
     player_watcher: WatcherToken,
     is_active: bool,
-    art_css_provider: CssProvider,
-    art_css_class: String,
     seek_slider: DebouncedSlider,
 
     has_player: bool,
@@ -43,6 +27,7 @@ pub(crate) struct PlayerView {
     artist: String,
     album: String,
     cover_art: Option<String>,
+    cover_texture: Option<gtk::gdk::Texture>,
 
     playback_state: PlaybackState,
     position: Duration,
@@ -120,24 +105,46 @@ impl Component for PlayerView {
                         },
                     },
 
-                    #[name = "artwork"]
+                    #[name = "artwork_stage"]
                     gtk::Box {
-                        add_css_class: "media-artwork",
-                        add_css_class: &model.art_css_class,
+                        add_css_class: "media-artwork-stage",
+                        set_halign: gtk::Align::Fill,
+                        set_valign: gtk::Align::Center,
                         set_vexpand: true,
 
-                        #[name = "artwork_placeholder"]
-                        gtk::Box {
-                            add_css_class: "media-artwork-placeholder",
+                        gtk::Overlay {
+                            add_css_class: "media-artwork-frame",
                             set_hexpand: true,
                             set_halign: gtk::Align::Center,
                             set_valign: gtk::Align::Center,
-                            #[watch]
-                            set_visible: model.cover_art.is_none(),
+                            set_width_request: ARTWORK_LOGICAL_PX,
+                            set_height_request: ARTWORK_LOGICAL_PX,
+                            set_overflow: gtk::Overflow::Hidden,
 
-                            gtk::Image {
-                                add_css_class: "media-artwork-placeholder-icon",
-                                set_icon_name: Some("ld-disc-3-symbolic"),
+                            #[wrap(Some)]
+                            set_child = &gtk::Image {
+                                add_css_class: "media-artwork-picture",
+                                set_pixel_size: ARTWORK_LOGICAL_PX,
+                                #[watch]
+                                set_paintable: model.cover_texture.as_ref(),
+                                #[watch]
+                                set_visible: model.cover_texture.is_some(),
+                            },
+
+                            #[name = "artwork_placeholder"]
+                            add_overlay = &gtk::Box {
+                                add_css_class: "media-artwork-placeholder",
+                                set_hexpand: true,
+                                set_vexpand: true,
+                                set_halign: gtk::Align::Center,
+                                set_valign: gtk::Align::Center,
+                                #[watch]
+                                set_visible: model.cover_texture.is_none(),
+
+                                gtk::Image {
+                                    add_css_class: "media-artwork-placeholder-icon",
+                                    set_icon_name: Some("ld-disc-3-symbolic"),
+                                },
                             },
                         },
                     },
@@ -329,11 +336,6 @@ impl Component for PlayerView {
     ) -> ComponentParts<Self> {
         watchers::spawn_static(&sender, &init.media);
 
-        let art_css_provider = CssProvider::new();
-        #[allow(clippy::expect_used)]
-        let display = Display::default().expect("display required for media dropdown");
-        style_context_add_provider_for_display(&display, &art_css_provider, COMPONENT_CSS_PRIORITY);
-
         let seek_slider = DebouncedSlider::new(0.0);
         if let Some(scale) = seek_slider.scale() {
             scale.add_css_class("media-seek-slider");
@@ -352,8 +354,6 @@ impl Component for PlayerView {
             player: None,
             player_watcher: WatcherToken::new(),
             is_active: false,
-            art_css_provider,
-            art_css_class: next_art_css_class(),
             seek_slider: seek_slider.clone(),
 
             has_player: false,
@@ -361,6 +361,7 @@ impl Component for PlayerView {
             artist: String::new(),
             album: String::new(),
             cover_art: None,
+            cover_texture: None,
 
             playback_state: PlaybackState::Stopped,
             position: Duration::ZERO,

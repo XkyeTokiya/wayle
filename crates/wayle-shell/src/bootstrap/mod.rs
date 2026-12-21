@@ -1,5 +1,6 @@
 //! Application bootstrap: service initialization and instance detection.
 
+mod media_selector;
 mod wallpaper;
 mod weather;
 
@@ -145,6 +146,9 @@ pub async fn init_services() -> Result<(StartupTimer, ShellServices), Box<dyn Er
 
     spawn_deferred_bluetooth(bluetooth.clone());
     spawn_deferred_power_profiles(power_profiles.clone());
+    if let Some(media) = daemons.media.clone() {
+        media_selector::spawn_media_auto_selector(media, config_service.clone());
+    }
 
     let shell_ipc = match ShellIpcService::new().await {
         Ok(service) => Arc::new(service),
